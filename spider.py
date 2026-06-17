@@ -52,7 +52,13 @@ class LightNovelSpider:
                 response.raise_for_status()
                 return response
             except RequestException as exc:
-                wait_time = (2 ** (attempt - 1)) + random.uniform(0.1, 0.5)
+                wait_time = (
+                    (config.BACKOFF_BASE_SECONDS ** (attempt - 1))
+                    + random.uniform(
+                        config.BACKOFF_JITTER_MIN_SECONDS,
+                        config.BACKOFF_JITTER_MAX_SECONDS,
+                    )
+                )
                 self.logger.warning(
                     "Request failed (%s/%s): %s | %s",
                     attempt,
@@ -173,7 +179,12 @@ class LightNovelSpider:
             )
         return records
 
-    def _extract_reviews(self, novel_title: str, subject_url: str, max_reviews: int = 3) -> list[dict[str, str]]:
+    def _extract_reviews(
+        self,
+        novel_title: str,
+        subject_url: str,
+        max_reviews: int = config.MAX_REVIEWS_PER_NOVEL,
+    ) -> list[dict[str, str]]:
         subject_id = self._subject_id(subject_url)
         if not subject_id:
             return []
@@ -226,11 +237,15 @@ class LightNovelSpider:
                 self.logger.info("Scraping novel: %s", novel_url)
                 detail = self._extract_novel_details(novel_url)
                 fallback_id = self._subject_id(novel_url) or Path(urlparse(novel_url).path).name
-                title = detail.get("Title") or f"subject_{fallback_id}"
+                title = detail.get("Title") or f"{config.TITLE_FALLBACK_PREFIX}{fallback_id}"
                 detail["Title"] = self._clean_text(title)
 
                 novel_characters = self._extract_characters(title, novel_url)
-                novel_reviews = self._extract_reviews(title, novel_url, max_reviews=3)
+                novel_reviews = self._extract_reviews(
+                    title,
+                    novel_url,
+                    max_reviews=config.MAX_REVIEWS_PER_NOVEL,
+                )
 
                 detail["Character_Count"] = str(len(novel_characters))
                 detail["Review_Count"] = str(len(novel_reviews))
