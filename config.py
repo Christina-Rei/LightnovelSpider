@@ -8,9 +8,10 @@ from pathlib import Path
 BASE_URL = "https://bgm.tv/book/tag/%E8%BD%BB%E5%B0%8F%E8%AF%B4"
 REQUEST_TIMEOUT = 10
 RETRY_TIMES = 3
+# Rate-limit delays are in seconds.
 RATE_LIMIT_MIN_DELAY = 2
 RATE_LIMIT_MAX_DELAY = 3
-# Delay values are in seconds.
+# Backoff delays are in seconds.
 BACKOFF_BASE_SECONDS = 2
 BACKOFF_JITTER_MIN_SECONDS = 0.1
 BACKOFF_JITTER_MAX_SECONDS = 0.5
