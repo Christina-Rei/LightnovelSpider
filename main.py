@@ -10,6 +10,13 @@ import config
 from spider import LightNovelSpider
 
 
+def positive_int(value: str) -> int:
+    parsed = int(value)
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("max-pages must be >= 1")
+    return parsed
+
+
 def setup_logging(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     log_file = output_dir / config.LOG_FILE_NAME
@@ -23,7 +30,7 @@ def setup_logging(output_dir: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Scrape light novels from BGM.tv")
-    parser.add_argument("--max-pages", type=int, default=1, help="Maximum list pages to scrape")
+    parser.add_argument("--max-pages", type=positive_int, default=1, help="Maximum list pages to scrape")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -41,7 +48,7 @@ def main() -> int:
     spider = LightNovelSpider()
 
     logger.info("Starting scraping workflow")
-    result = spider.scrape(max_pages=max(1, args.max_pages))
+    result = spider.scrape(max_pages=args.max_pages)
 
     spider.save_csv(
         args.output_dir / "light_novels.csv",

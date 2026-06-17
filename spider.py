@@ -123,7 +123,11 @@ class LightNovelSpider:
         last_update = infobox.get("发售日") or infobox.get("出版年") or infobox.get("连载开始") or ""
 
         return {
-            "Cover_URL": self._clean_text(cover_node["src"]) if cover_node and cover_node.has_attr("src") else "",
+            "Cover_URL": (
+                urljoin("https://bgm.tv", cover_node["src"].strip())
+                if cover_node and cover_node.has_attr("src")
+                else ""
+            ),
             "Title": self._clean_text(title_node.get_text()) if title_node else "",
             "Rating": self._clean_text(rating_node.get_text()) if rating_node else "",
             "Author": author,
@@ -221,7 +225,8 @@ class LightNovelSpider:
             for novel_url in novel_urls:
                 self.logger.info("Scraping novel: %s", novel_url)
                 detail = self._extract_novel_details(novel_url)
-                title = detail.get("Title") or Path(urlparse(novel_url).path).name
+                fallback_id = self._subject_id(novel_url) or Path(urlparse(novel_url).path).name
+                title = detail.get("Title") or f"subject_{fallback_id}"
                 detail["Title"] = self._clean_text(title)
 
                 novel_characters = self._extract_characters(title, novel_url)
